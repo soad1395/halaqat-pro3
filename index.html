@@ -1,1166 +1,171 @@
-  <!doctype html>
-<html lang="ar" dir="rtl" class="h-full">
- <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>منصة التميز المهني للحلقات التنشيطية</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="/_sdk/element_sdk.js"></script>
-  <script src="/_sdk/data_sdk.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
-  <style>
-    * { font-family: 'Tajawal', sans-serif; }
-    .gradient-header { background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 50%, #1e3a5f 100%); }
-    .card-shadow { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
-    .btn-primary { transition: all 0.3s ease; }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(30,58,95,0.3); }
-    .fade-in { animation: fadeIn 0.4s ease-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; }
-    .approved { background: #d1fae5; color: #065f46; }
-    .pending { background: #fef3c7; color: #92400e; }
-    .action-bar { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; gap: 12px; }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: white !important; }
-    }
-  </style>
-  <style>body { box-sizing: border-box; }</style>
- </head>
- <body class="h-full bg-slate-50 overflow-auto">
-  <div id="app" class="w-full min-h-full"><!-- Header -->
-   <header class="gradient-header text-white py-6 px-4 no-print">
-    <div class="max-w-6xl mx-auto">
-     <div class="flex flex-col md:flex-row items-center justify-between gap-4">
-      <div class="flex items-center gap-4">
-       <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
-        <svg class="w-10 h-10 text-white" fill="currentColor" viewbox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z" />
-        </svg>
-       </div>
-       <div class="text-center md:text-right">
-        <h1 id="headerTitle" class="text-2xl md:text-3xl font-bold">منصة التميز المهني للحلقات التنشيطية</h1>
-        <p id="headerSlogan" class="text-emerald-200 text-lg mt-1">حلقة اليوم… أثر الغد</p>
-       </div>
-      </div>
-      <div class="text-center md:text-left text-sm opacity-90">
-       <p>المملكة العربية السعودية | وزارة التعليم</p>
-       <p id="headerSchool">إدارة تعليم الطائف</p>
-      </div>
-     </div>
-    </div>
-   </header><!-- Navigation Tabs -->
-   <nav class="bg-white border-b sticky top-0 z-40 no-print">
-    <div class="max-w-6xl mx-auto px-4">
-     <div class="flex gap-1 overflow-x-auto py-2"><button onclick="showView('home')" data-tab="home" class="tab-btn px-5 py-2.5 rounded-lg font-medium transition-all whitespace-nowrap bg-blue-900 text-white"> 🏠 الرئيسية </button> <button onclick="showView('new')" data-tab="new" class="tab-btn px-5 py-2.5 rounded-lg font-medium transition-all whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200"> ➕ حلقة جديدة </button> <button onclick="showView('archive')" data-tab="archive" class="tab-btn px-5 py-2.5 rounded-lg font-medium transition-all whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200"> 📁 الأرشيف </button> <button onclick="showView('stats')" data-tab="stats" class="tab-btn px-5 py-2.5 rounded-lg font-medium transition-all whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200"> 📊 الإحصائيات </button>
-     </div>
-    </div>
-   </nav><!-- Main Content -->
-   <main class="max-w-6xl mx-auto px-4 py-6"><!-- Home View -->
-    <div id="homeView" class="view fade-in">
-     <div class="grid md:grid-cols-3 gap-6 mb-8">
-      <div class="bg-gradient-to-br from-blue-900 to-blue-700 text-white p-6 rounded-2xl card-shadow">
-       <div class="flex items-center gap-4">
-        <div class="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center text-2xl">
-         📚
-        </div>
-        <div>
-         <p class="text-blue-200 text-sm">إجمالي الحلقات</p>
-         <p id="statTotal" class="text-3xl font-bold">0</p>
-        </div>
-       </div>
-      </div>
-      <div class="bg-gradient-to-br from-emerald-600 to-emerald-500 text-white p-6 rounded-2xl card-shadow">
-       <div class="flex items-center gap-4">
-        <div class="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center text-2xl">
-         ✅
-        </div>
-        <div>
-         <p class="text-emerald-100 text-sm">معتمدة</p>
-         <p id="statApproved" class="text-3xl font-bold">0</p>
-        </div>
-       </div>
-      </div>
-      <div class="bg-gradient-to-br from-amber-500 to-orange-500 text-white p-6 rounded-2xl card-shadow">
-       <div class="flex items-center gap-4">
-        <div class="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center text-2xl">
-         ⏳
-        </div>
-        <div>
-         <p class="text-amber-100 text-sm">قيد الاعتماد</p>
-         <p id="statPending" class="text-3xl font-bold">0</p>
-        </div>
-       </div>
-      </div>
-     </div>
-     <div class="bg-white rounded-2xl card-shadow p-6 mb-6">
-      <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2"><span class="text-2xl">🕐</span> آخر الحلقات</h2>
-      <div id="recentList" class="space-y-3">
-       <p class="text-slate-500 text-center py-8">لا توجد حلقات بعد. ابدأ بإضافة حلقة جديدة!</p>
-      </div>
-     </div><!-- Teacher and Principal Info -->
-     <div class="grid md:grid-cols-2 gap-6">
-      <div class="bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-200 rounded-2xl p-6">
-       <h3 class="text-lg font-bold text-blue-900 mb-3 flex items-center gap-2"><span class="text-2xl">👩‍🏫</span> المعلمة</h3>
-       <p id="homeTeacherName" class="text-2xl font-bold text-blue-900">سعاد الغامدي</p>
-       <p class="text-sm text-blue-700 mt-2">معدة الحلقات التنشيطية</p>
-      </div>
-      <div class="bg-gradient-to-br from-amber-50 to-amber-100 border-2 border-amber-200 rounded-2xl p-6">
-       <h3 class="text-lg font-bold text-amber-900 mb-3 flex items-center gap-2"><span class="text-2xl">👩‍💼</span> مديرة المدرسة</h3>
-       <p id="homePrincipalName" class="text-2xl font-bold text-amber-900">آمال باربود</p>
-       <p class="text-sm text-amber-700 mt-2">المعتمِدة</p>
-      </div>
-     </div>
-    </div><!-- New Halaqa Form -->
-    <div id="newView" class="view hidden fade-in">
-     <div class="bg-white rounded-2xl card-shadow p-6 md:p-8">
-      <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-3"><span class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center text-xl">✨</span> إنشاء حلقة تنشيطية جديدة</h2>
-      <form id="halaqaForm" class="space-y-6"><input type="hidden" id="editId" value="">
-       <div class="grid md:grid-cols-3 gap-4">
-        <div><label class="block text-sm font-medium text-slate-700 mb-2">عنوان الحلقة *</label> <input type="text" id="titleInput" required placeholder="مثال: التعلم النشط" class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
-        </div>
-        <div><label class="block text-sm font-medium text-slate-700 mb-2">اليوم *</label> <select id="daySelect" required class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"> <option value="">اختاري اليوم</option> <option value="الأحد">الأحد</option> <option value="الإثنين">الإثنين</option> <option value="الثلاثاء">الثلاثاء</option> <option value="الأربعاء">الأربعاء</option> <option value="الخميس">الخميس</option> </select>
-        </div>
-        <div><label class="block text-sm font-medium text-slate-700 mb-2">التاريخ *</label> <input type="date" id="dateInput" required class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
-        </div>
-       </div>
-       <div><label class="block text-sm font-medium text-slate-700 mb-2">الهدف من الحلقة</label> <textarea id="goalInput" rows="3" placeholder="سيتم توليده تلقائياً بناءً على العنوان..." class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"></textarea>
-       </div>
-       <div><label class="block text-sm font-medium text-slate-700 mb-2">المحاور</label> <textarea id="axesInput" rows="4" placeholder="سيتم توليده تلقائياً بناءً على العنوان..." class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"></textarea>
-       </div>
-       <div><label class="block text-sm font-medium text-slate-700 mb-2">المخرجات المتوقعة</label> <textarea id="outputsInput" rows="3" placeholder="سيتم توليده تلقائياً بناءً على العنوان..." class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"></textarea>
-       </div>
-       <div><label class="block text-sm font-medium text-slate-700 mb-2">التوصيات</label> <textarea id="recsInput" rows="3" placeholder="سيتم توليده تلقائياً بناءً على العنوان..." class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"></textarea>
-       </div>
-       <div class="border-t pt-6">
-        <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2"><span>👩‍🏫</span> المعلمات الحاضرات</h3>
-        <div id="teachersList" class="space-y-2 mb-4"></div>
-        <div class="flex gap-2"><input type="text" id="newTeacherInput" placeholder="اسم المعلمة" class="flex-1 px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"> <button type="button" onclick="addTeacher()" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition"> إضافة </button>
-        </div>
-       </div>
-       <div class="flex flex-wrap gap-3 pt-4"><button type="submit" id="submitBtn" class="btn-primary px-8 py-3 bg-blue-900 text-white rounded-xl font-medium flex items-center gap-2"> <span>💾</span> حفظ الحلقة </button> <button type="button" onclick="generateFields()" class="px-6 py-3 bg-purple-600 text-white rounded-xl font-medium hover:bg-purple-700 transition flex items-center gap-2"> <span>🤖</span> توليد المحتوى </button> <button type="button" onclick="resetForm()" class="px-6 py-3 bg-slate-200 text-slate-700 rounded-xl font-medium hover:bg-slate-300 transition"> إلغاء </button>
-       </div>
-      </form>
-     </div>
-    </div><!-- Archive View -->
-    <div id="archiveView" class="view hidden fade-in">
-     <div class="bg-white rounded-2xl card-shadow p-6">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-       <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2"><span class="text-2xl">📁</span> أرشيف الحلقات التنشيطية</h2>
-       <div class="flex gap-2"><input type="text" id="searchInput" placeholder="🔍 بحث..." oninput="filterArchive()" class="px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"> <select id="filterSelect" onchange="filterArchive()" class="px-4 py-2 border border-slate-300 rounded-lg"> <option value="all">الكل</option> <option value="approved">معتمدة</option> <option value="pending">قيد الاعتماد</option> </select>
-       </div>
-      </div>
-      <div id="archiveList" class="space-y-4">
-       <p class="text-slate-500 text-center py-8">لا توجد حلقات في الأرشيف</p>
-      </div>
-     </div>
-    </div><!-- Stats View -->
-    <div id="statsView" class="view hidden fade-in">
-     <div class="grid md:grid-cols-2 gap-6">
-      <div class="bg-white rounded-2xl card-shadow p-6">
-       <h3 class="text-lg font-bold text-slate-800 mb-4">📅 توزيع الحلقات حسب الأيام</h3>
-       <div id="dayStats" class="space-y-3"></div>
-      </div>
-      <div class="bg-white rounded-2xl card-shadow p-6">
-       <h3 class="text-lg font-bold text-slate-800 mb-4">📈 ملخص الأداء</h3>
-       <div id="performanceStats" class="space-y-4"></div>
-      </div>
-     </div>
-    </div><!-- Detail Modal -->
-    <div id="detailModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 overflow-auto">
-     <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90%] overflow-auto">
-      <div id="modalContent" class="p-6"></div>
-     </div>
-    </div><!-- Preview Modal -->
-    <div id="previewModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4 overflow-auto">
-     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90%] overflow-auto">
-      <div class="sticky top-0 bg-white border-b p-4 flex justify-between items-center">
-       <h3 class="text-lg font-bold text-slate-800">مشاهدة المستند</h3><button onclick="closePreviewModal()" class="text-slate-400 hover:text-slate-600 text-2xl">×</button>
-      </div>
-      <div id="previewContent" class="p-8 bg-slate-50"></div>
-      <div class="border-t p-4 flex gap-3 justify-end"><button onclick="printFromPreview()" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition"> 🖨️ طباعة </button> <button onclick="closePreviewModal()" class="px-4 py-2 bg-slate-300 text-slate-700 rounded-lg hover:bg-slate-400 transition"> إغلاق </button>
-      </div>
-     </div>
-    </div>
-   </main><!-- Footer -->
-   <footer class="bg-slate-800 text-white py-6 px-4 mt-8 no-print">
-    <div class="max-w-6xl mx-auto text-center">
-     <p id="footerTeacher" class="text-emerald-300 font-medium">إعداد: المعلمة سعاد الغامدي</p>
-     <p id="footerPrincipal" class="text-slate-400 text-sm mt-1">اعتماد: مديرة المدرسة الأستاذة آمال باربود</p>
-     <p class="text-slate-500 text-xs mt-3">© 2024 - منصة التميز المهني للحلقات التنشيطية الذكية</p>
-    </div>
-   </footer><!-- Action Bar (Fixed Buttons) -->
-   <div class="action-bar no-print"><button onclick="toggleView()" class="px-6 py-3 bg-slate-600 text-white rounded-full shadow-lg hover:bg-slate-700 transition flex items-center gap-2 font-medium"> 👁️ عرض </button> <button onclick="togglePreview()" class="px-6 py-3 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition flex items-center gap-2 font-medium"> 🔍 مشاهدة </button> <button onclick="openPrintWindow()" class="px-6 py-3 bg-emerald-600 text-white rounded-full shadow-lg hover:bg-emerald-700 transition flex items-center gap-2 font-medium"> 🖨️ طباعة </button>
-   </div>
-  </div>
-  <script>
-    // Configuration
-    const defaultConfig = {
-      platform_title: 'منصة التميز المهني للحلقات التنشيطية',
-      platform_slogan: 'حلقة اليوم… أثر الغد',
-      school_name: 'إدارة تعليم الطائف',
-      teacher_name: 'سعاد الغامدي',
-      principal_name: 'آمال باربود',
-      primary_color: '#1e3a5f',
-      secondary_color: '#059669',
-      accent_color: '#f59e0b',
-      text_color: '#1e293b',
-      bg_color: '#f8fafc',
-      font_family: 'Tajawal'
-    };
+ <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة الحلقات التنشيطية</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Tajawal',sans-serif;background:#f1f5f9;margin:0}
+header{background:#1e3a5f;color:white;padding:20px;text-align:center}
+.container{max-width:900px;margin:auto;padding:20px}
+.card{background:white;padding:20px;border-radius:15px;margin-bottom:20px;box-shadow:0 5px 15px rgba(0,0,0,.05)}
+input,textarea{width:100%;padding:8px;margin-bottom:10px;border:1px solid #ddd;border-radius:8px}
+button{padding:7px 12px;border:none;border-radius:8px;cursor:pointer;font-size:13px}
+.blue{background:#1e3a5f;color:white}
+.green{background:#059669;color:white}
+.purple{background:#7c3aed;color:white}
+.red{background:#dc2626;color:white}
+.gray{background:#e5e7eb}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{border:1px solid #ddd;padding:6px;text-align:right}
+</style>
+</head>
 
-    let halaqat = [];
-    let teachers = [];
-    let currentView = 'home';
-    let currentPreviewId = null;
+<body>
 
-    // Data Handler
-    const dataHandler = {
-      onDataChanged(data) {
-        halaqat = data || [];
-        updateUI();
-      }
-    };
+<header>
+<h2>منصة التميز المهني للحلقات التنشيطية</h2>
+<p>حلقة اليوم… أثر الغد</p>
+</header>
 
-    // Generate content based on title
-    function generateContent(title) {
-      const t = title.trim();
-      return {
-        goal: `يهدف هذا اللقاء إلى تعزيز الممارسات المهنية المرتبطة بموضوع "${t}" بما يسهم في تطوير الأداء التعليمي وتحسين نواتج التعلّم.`,
-        axes: `- التعريف بمفهوم "${t}" وأهميته التربوية.\n- عرض تطبيقات عملية مرتبطة بالموضوع داخل الصف.\n- مناقشة آليات التنفيذ والمتابعة وفق إمكانات المدرسة.\n- تبادل الخبرات والتجارب والمقترحات حول "${t}".`,
-        outputs: `- تمكين المعلمات من تطبيق ما تم طرحه حول "${t}".\n- إعداد تطبيق/نشاط مرتبط بالموضوع داخل الحصة.\n- رفع مستوى التفاعل الصفي وتحسين نواتج التعلّم.`,
-        recs: `- الاستمرار في تفعيل "${t}" وفق خطة زمنية مناسبة.\n- متابعة أثر التطبيق وتوثيق الملاحظات والتحسينات.\n- تبادل الممارسات الناجحة وتعميمها داخل المجتمع المهني.`
-      };
-    }
+<div class="container">
 
-    // View Management
-    function showView(view) {
-      currentView = view;
-      document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
-      document.getElementById(view + 'View').classList.remove('hidden');
-      
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        if (btn.dataset.tab === view) {
-          btn.classList.remove('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
-          btn.classList.add('bg-blue-900', 'text-white');
-        } else {
-          btn.classList.remove('bg-blue-900', 'text-white');
-          btn.classList.add('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
-        }
-      });
-    }
+<div class="card">
+<h3>إضافة حلقة جديدة</h3>
+<input id="title" placeholder="عنوان الحلقة">
+<textarea id="goal" placeholder="الهدف"></textarea>
+<textarea id="axes" placeholder="المحاور"></textarea>
 
-    // Update UI
-    function updateUI() {
-      updateStats();
-      updateRecentList();
-      updateArchive();
-      updateStatsView();
-      updateHomeInfo();
-    }
+<h4>المعلمات الحاضرات</h4>
+<input id="teacherInput" placeholder="اسم المعلمة">
+<button class="green" onclick="addTeacher()">إضافة</button>
+<ul id="teacherList"></ul>
 
-    function updateHomeInfo() {
-      const config = window.elementSdk?.config || defaultConfig;
-      document.getElementById('homeTeacherName').textContent = config.teacher_name || defaultConfig.teacher_name;
-      document.getElementById('homePrincipalName').textContent = config.principal_name || defaultConfig.principal_name;
-    }
+<button class="blue" onclick="save()">حفظ الحلقة</button>
+</div>
 
-    function updateStats() {
-      const total = halaqat.length;
-      const approved = halaqat.filter(h => h.approved).length;
-      const pending = total - approved;
-      
-      document.getElementById('statTotal').textContent = total;
-      document.getElementById('statApproved').textContent = approved;
-      document.getElementById('statPending').textContent = pending;
-    }
+<div class="card">
+<h3>الأرشيف</h3>
+<div id="archive"></div>
+</div>
 
-    function updateRecentList() {
-      const container = document.getElementById('recentList');
-      const recent = [...halaqat].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
-      
-      if (recent.length === 0) {
-        container.innerHTML = '<p class="text-slate-500 text-center py-8">لا توجد حلقات بعد. ابدأ بإضافة حلقة جديدة!</p>';
-        return;
-      }
-      
-      container.innerHTML = recent.map(h => `
-        <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl hover:bg-slate-100 transition cursor-pointer" onclick="selectRecord('${h.__backendId}')">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center text-lg">📋</div>
-            <div>
-              <p class="font-medium text-slate-800">${h.title}</p>
-              <p class="text-sm text-slate-500">${h.day} - ${h.date}</p>
-            </div>
-          </div>
-          <span class="status-badge ${h.approved ? 'approved' : 'pending'}">
-            ${h.approved ? '✅ معتمدة' : '⏳ قيد الاعتماد'}
-          </span>
-        </div>
-      `).join('');
-    }
+</div>
 
-    function updateArchive() {
-      filterArchive();
-    }
+<script>
+let halaqat=[]
+let teachers=[]
 
-    function filterArchive() {
-      const search = document.getElementById('searchInput').value.toLowerCase();
-      const filter = document.getElementById('filterSelect').value;
-      
-      let filtered = halaqat.filter(h => {
-        const matchSearch = h.title.toLowerCase().includes(search) || h.day.includes(search);
-        const matchFilter = filter === 'all' || 
-          (filter === 'approved' && h.approved) || 
-          (filter === 'pending' && !h.approved);
-        return matchSearch && matchFilter;
-      });
-      
-      filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-      
-      const container = document.getElementById('archiveList');
-      if (filtered.length === 0) {
-        container.innerHTML = '<p class="text-slate-500 text-center py-8">لا توجد نتائج</p>';
-        return;
-      }
-      
-      container.innerHTML = filtered.map(h => `
-        <div class="border border-slate-200 rounded-xl p-4 hover:border-blue-300 transition">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div>
-              <h4 class="font-bold text-slate-800 text-lg">${h.title}</h4>
-              <p class="text-slate-500 text-sm">${h.day} - ${h.date}</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="status-badge ${h.approved ? 'approved' : 'pending'}">
-                ${h.approved ? '✅ معتمدة' : '⏳ قيد الاعتماد'}
-              </span>
-            </div>
-          </div>
-          <div class="flex flex-wrap gap-2 mt-4">
-            <button onclick="selectRecord('${h.__backendId}')" class="px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg text-sm hover:bg-blue-200 transition">
-              👁️ عرض
-            </button>
-            <button onclick="editHalaqa('${h.__backendId}')" class="px-3 py-1.5 bg-amber-100 text-amber-700 rounded-lg text-sm hover:bg-amber-200 transition">
-              ✏️ تعديل
-            </button>
-            ${!h.approved ? `
-              <button onclick="approveHalaqaQuick('${h.__backendId}')" class="px-3 py-1.5 bg-emerald-100 text-emerald-700 rounded-lg text-sm hover:bg-emerald-200 transition">
-                ✅ اعتماد
-              </button>
-            ` : ''}
-            <!-- ✅ التعديل المطلوب: أزرار وورد + طباعة فقط -->
-            <button onclick="exportWord('${h.__backendId}')" class="px-3 py-1.5 bg-rose-100 text-rose-700 rounded-lg text-sm hover:bg-rose-200 transition">
-              🌹 وورد
-            </button>
-            <button onclick="printHalaqa('${h.__backendId}')" class="px-3 py-1.5 bg-emerald-100 text-emerald-700 rounded-lg text-sm hover:bg-emerald-200 transition">
-              🖨️ طباعة
-            </button>
+function addTeacher(){
+let name=document.getElementById("teacherInput").value
+if(name){
+teachers.push(name)
+document.getElementById("teacherInput").value=""
+renderTeachers()
+}
+}
 
-            <button onclick="deleteHalaqa('${h.__backendId}')" class="px-3 py-1.5 bg-red-100 text-red-700 rounded-lg text-sm hover:bg-red-200 transition">
-              🗑️ حذف
-            </button>
-          </div>
-        </div>
-      `).join('');
-    }
+function renderTeachers(){
+let list=document.getElementById("teacherList")
+list.innerHTML=""
+teachers.forEach(t=>list.innerHTML+=`<li>${t}</li>`)
+}
 
-    function updateStatsView() {
-      const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
-      const dayCounts = {};
-      days.forEach(d => dayCounts[d] = 0);
-      halaqat.forEach(h => { if (dayCounts[h.day] !== undefined) dayCounts[h.day]++; });
-      
-      const maxCount = Math.max(...Object.values(dayCounts), 1);
-      
-      document.getElementById('dayStats').innerHTML = days.map(day => `
-        <div class="flex items-center gap-3">
-          <span class="w-20 text-sm text-slate-600">${day}</span>
-          <div class="flex-1 bg-slate-100 rounded-full h-6 overflow-hidden">
-            <div class="bg-blue-600 h-full rounded-full transition-all duration-500" style="width: ${(dayCounts[day] / maxCount) * 100}%"></div>
-          </div>
-          <span class="w-8 text-sm font-medium text-slate-700">${dayCounts[day]}</span>
-        </div>
-      `).join('');
-      
-      const total = halaqat.length;
-      const approved = halaqat.filter(h => h.approved).length;
-      const rate = total > 0 ? Math.round((approved / total) * 100) : 0;
-      
-      document.getElementById('performanceStats').innerHTML = `
-        <div class="text-center p-6 bg-gradient-to-br from-blue-50 to-emerald-50 rounded-xl">
-          <div class="text-5xl font-bold text-blue-900 mb-2">${rate}%</div>
-          <p class="text-slate-600">نسبة الاعتماد</p>
-        </div>
-        <div class="grid grid-cols-2 gap-4 text-center">
-          <div class="p-4 bg-slate-50 rounded-xl">
-            <div class="text-2xl font-bold text-slate-800">${total}</div>
-            <p class="text-sm text-slate-500">إجمالي الحلقات</p>
-          </div>
-          <div class="p-4 bg-slate-50 rounded-xl">
-            <div class="text-2xl font-bold text-emerald-600">${approved}</div>
-            <p class="text-sm text-slate-500">حلقات معتمدة</p>
-          </div>
-        </div>
-      `;
-    }
+function save(){
+let h={
+title:title.value,
+goal:goal.value,
+axes:axes.value,
+teachers:[...teachers]
+}
+halaqat.push(h)
+teachers=[]
+renderTeachers()
+renderArchive()
+alert("تم الحفظ")
+}
 
-    // Form Functions
-    function generateFields() {
-      const title = document.getElementById('titleInput').value.trim();
-      if (!title) {
-        showToast('الرجاء إدخال عنوان الحلقة أولاً', 'error');
-        return;
-      }
-      const content = generateContent(title);
-      document.getElementById('goalInput').value = content.goal;
-      document.getElementById('axesInput').value = content.axes;
-      document.getElementById('outputsInput').value = content.outputs;
-      document.getElementById('recsInput').value = content.recs;
-      showToast('تم توليد المحتوى بنجاح ✨');
-    }
+function renderArchive(){
+let box=document.getElementById("archive")
+box.innerHTML=""
+halaqat.forEach((h,i)=>{
+box.innerHTML+=`
+<div style="border:1px solid #ddd;padding:10px;margin-bottom:10px;border-radius:8px">
+<b>${h.title}</b>
+<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+<button class="blue" onclick="printDoc(${i})">طباعة</button>
+<button class="purple" onclick="wordDoc(${i})">Word</button>
+<button class="red" onclick="deleteDoc(${i})">حذف</button>
+</div>
+</div>`
+})
+}
 
-    function addTeacher() {
-      const input = document.getElementById('newTeacherInput');
-      const name = input.value.trim();
-      if (name && !teachers.includes(name)) {
-        teachers.push(name);
-        renderTeachers();
-        input.value = '';
-      }
-    }
+function deleteDoc(i){
+halaqat.splice(i,1)
+renderArchive()
+}
 
-    function removeTeacher(index) {
-      teachers.splice(index, 1);
-      renderTeachers();
-    }
+function buildSign(h){
+let rows=""
+h.teachers.forEach((t,idx)=>{
+rows+=`<tr>
+<td>${idx+1}</td>
+<td>${t}</td>
+<td>معلمة</td>
+<td>______________</td>
+</tr>`
+})
+rows+=`<tr>
+<td>${h.teachers.length+1}</td>
+<td>سعاد الغامدي</td>
+<td>المنفذة</td>
+<td>______________</td>
+</tr>`
+rows+=`<tr>
+<td>${h.teachers.length+2}</td>
+<td>آمال باربود</td>
+<td>مديرة المدرسة</td>
+<td>______________</td>
+</tr>`
+return rows
+}
 
-    function renderTeachers() {
-      const container = document.getElementById('teachersList');
-      container.innerHTML = teachers.map((t, i) => `
-        <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-lg">
-          <span class="flex items-center gap-2">
-            <span class="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-xs">${i + 1}</span>
-            ${t}
-          </span>
-          <button type="button" onclick="removeTeacher(${i})" class="text-red-500 hover:text-red-700">✕</button>
-        </div>
-      `).join('');
-    }
+function printDoc(i){
+let h=halaqat[i]
+let w=window.open("")
+w.document.write(`
+<h2>${h.title}</h2>
+<p><b>الهدف:</b> ${h.goal}</p>
+<p><b>المحاور:</b> ${h.axes}</p>
+<h3>قائمة التوقيع</h3>
+<table>
+<tr><th>#</th><th>الاسم</th><th>الصفة</th><th>التوقيع</th></tr>
+${buildSign(h)}
+</table>
+`)
+w.print()
+}
 
-    function resetForm() {
-      document.getElementById('halaqaForm').reset();
-      document.getElementById('editId').value = '';
-      teachers = [];
-      renderTeachers();
-      showView('home');
-    }
+function wordDoc(i){
+let h=halaqat[i]
+let content=`
+<h2>${h.title}</h2>
+<p><b>الهدف:</b> ${h.goal}</p>
+<p><b>المحاور:</b> ${h.axes}</p>
+<table border="1">
+<tr><th>#</th><th>الاسم</th><th>الصفة</th><th>التوقيع</th></tr>
+${buildSign(h)}
+</table>
+`
+let blob=new Blob(['\ufeff',content],{type:'application/msword'})
+let url=URL.createObjectURL(blob)
+let a=document.createElement("a")
+a.href=url
+a.download="حلقة.doc"
+a.click()
+}
+</script>
 
-    // CRUD Operations
-    async function saveHalaqa(e) {
-      e.preventDefault();
-      
-      const title = document.getElementById('titleInput').value.trim();
-      const day = document.getElementById('daySelect').value;
-      const date = document.getElementById('dateInput').value;
-      
-      if (!title || !day || !date) {
-        showToast('الرجاء ملء الحقول المطلوبة', 'error');
-        return;
-      }
-      
-      if (halaqat.length >= 999) {
-        showToast('تم الوصول للحد الأقصى (999 حلقة)', 'error');
-        return;
-      }
-      
-      const content = generateContent(title);
-      const editId = document.getElementById('editId').value;
-      
-      const record = {
-        title,
-        day,
-        date,
-        goal: document.getElementById('goalInput').value || content.goal,
-        axes: document.getElementById('axesInput').value || content.axes,
-        outputs: document.getElementById('outputsInput').value || content.outputs,
-        recommendations: document.getElementById('recsInput').value || content.recs,
-        teachers: JSON.stringify(teachers),
-        approved: false,
-        principalName: '',
-        approvedAt: '',
-        createdAt: new Date().toISOString()
-      };
-      
-      const btn = document.getElementById('submitBtn');
-      btn.disabled = true;
-      btn.innerHTML = '<span class="animate-spin">⏳</span> جاري الحفظ...';
-      
-      let result;
-      if (editId) {
-        const existing = halaqat.find(h => h.__backendId === editId);
-        if (existing) {
-          result = await window.dataSdk.update({ ...existing, ...record });
-        }
-      } else {
-        result = await window.dataSdk.create(record);
-      }
-      
-      btn.disabled = false;
-      btn.innerHTML = '<span>💾</span> حفظ الحلقة';
-      
-      if (result && result.isOk) {
-        showToast('تم حفظ الحلقة بنجاح ✅');
-        resetForm();
-      } else {
-        showToast('حدث خطأ أثناء الحفظ', 'error');
-      }
-    }
-
-    function editHalaqa(id) {
-      const h = halaqat.find(x => x.__backendId === id);
-      if (!h) return;
-      
-      document.getElementById('editId').value = id;
-      document.getElementById('titleInput').value = h.title;
-      document.getElementById('daySelect').value = h.day;
-      document.getElementById('dateInput').value = h.date;
-      document.getElementById('goalInput').value = h.goal;
-      document.getElementById('axesInput').value = h.axes;
-      document.getElementById('outputsInput').value = h.outputs;
-      document.getElementById('recsInput').value = h.recommendations;
-      
-      try {
-        teachers = JSON.parse(h.teachers || '[]');
-      } catch { teachers = []; }
-      renderTeachers();
-      
-      showView('new');
-    }
-
-    async function approveHalaqaQuick(id) {
-      const config = window.elementSdk?.config || defaultConfig;
-      const h = halaqat.find(x => x.__backendId === id);
-      if (!h) return;
-      
-      const result = await window.dataSdk.update({
-        ...h,
-        approved: true,
-        principalName: config.principal_name,
-        approvedAt: new Date().toISOString()
-      });
-      
-      if (result.isOk) {
-        showToast('تم اعتماد الحلقة ✅');
-      } else {
-        showToast('حدث خطأ أثناء الاعتماد', 'error');
-      }
-    }
-
-    let deleteTarget = null;
-    
-    async function deleteHalaqa(id) {
-      if (deleteTarget === id) {
-        const h = halaqat.find(x => x.__backendId === id);
-        if (h) {
-          const result = await window.dataSdk.delete(h);
-          if (result.isOk) {
-            showToast('تم حذف الحلقة');
-          } else {
-            showToast('حدث خطأ أثناء الحذف', 'error');
-          }
-        }
-        deleteTarget = null;
-      } else {
-        deleteTarget = id;
-        showToast('اضغط مرة أخرى للتأكيد', 'warning');
-        setTimeout(() => { deleteTarget = null; }, 3000);
-      }
-    }
-
-    function selectRecord(id) {
-      currentPreviewId = id;
-      showDetail(id);
-    }
-
-    function showDetail(id) {
-      const h = halaqat.find(x => x.__backendId === id);
-      if (!h) return;
-      
-      const config = window.elementSdk?.config || defaultConfig;
-      let teachersList = [];
-      try { teachersList = JSON.parse(h.teachers || '[]'); } catch {}
-      
-      document.getElementById('modalContent').innerHTML = `
-        <div class="border-b pb-4 mb-4 flex justify-between items-start">
-          <div>
-            <h2 class="text-2xl font-bold text-slate-800">${h.title}</h2>
-            <p class="text-slate-500">${h.day} - ${h.date}</p>
-          </div>
-          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
-        </div>
-        
-        <div class="space-y-4">
-          <div>
-            <h4 class="font-bold text-blue-900 mb-2">🎯 الهدف</h4>
-            <p class="text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-lg">${h.goal}</p>
-          </div>
-          
-          <div>
-            <h4 class="font-bold text-blue-900 mb-2">📌 المحاور</h4>
-            <div class="text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-lg whitespace-pre-line">${h.axes}</div>
-          </div>
-          
-          <div>
-            <h4 class="font-bold text-blue-900 mb-2">📤 المخرجات</h4>
-            <div class="text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-lg whitespace-pre-line">${h.outputs}</div>
-          </div>
-          
-          <div>
-            <h4 class="font-bold text-blue-900 mb-2">💡 التوصيات</h4>
-            <div class="text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-lg whitespace-pre-line">${h.recommendations}</div>
-          </div>
-          
-          ${teachersList.length > 0 ? `
-            <div>
-              <h4 class="font-bold text-blue-900 mb-2">👩‍🏫 المعلمات الحاضرات</h4>
-              <div class="flex flex-wrap gap-2">
-                ${teachersList.map(t => `<span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">${t}</span>`).join('')}
-              </div>
-            </div>
-          ` : ''}
-          
-          <div class="border-t pt-6 mt-6 bg-amber-50 p-4 rounded-lg">
-            <h4 class="font-bold text-amber-900 mb-3 flex items-center gap-2">✍️ اعتماد مديرة المدرسة</h4>
-            ${h.approved ? `
-              <div class="space-y-2">
-                <p class="text-emerald-700 font-medium flex items-center gap-2"><span>✅</span>معتمدة</p>
-                <p class="text-sm text-slate-700"><strong>المعتمِدة:</strong> ${h.principalName}</p>
-                <p class="text-xs text-slate-600"><strong>التاريخ:</strong> ${h.approvedAt ? new Date(h.approvedAt).toLocaleDateString('ar-SA') : '-'}</p>
-              </div>
-            ` : `
-              <div class="space-y-3">
-                <input type="text" id="principalInput" placeholder="اسم المديرة" 
-                  class="w-full px-4 py-2 border border-amber-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500" 
-                  value="${config.principal_name}">
-                <button onclick="quickApprove('${h.__backendId}')" 
-                  class="w-full px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition font-medium">
-                  ✅ اعتماد الحلقة
-                </button>
-              </div>
-            `}
-          </div>
-        </div>
-        
-        <div class="flex gap-2 mt-6 pt-4 border-t">
-          <button onclick="closeModal()" class="px-4 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-800 transition">
-            إغلاق
-          </button>
-        </div>
-      `;
-      
-      document.getElementById('detailModal').classList.remove('hidden');
-      document.getElementById('detailModal').classList.add('flex');
-    }
-
-    async function quickApprove(id) {
-      const principalName = document.getElementById('principalInput')?.value.trim();
-      if (!principalName) {
-        showToast('الرجاء إدخال اسم المديرة', 'error');
-        return;
-      }
-      
-      const h = halaqat.find(x => x.__backendId === id);
-      if (!h) return;
-      
-      const result = await window.dataSdk.update({
-        ...h,
-        approved: true,
-        principalName: principalName,
-        approvedAt: new Date().toISOString()
-      });
-      
-      if (result.isOk) {
-        showToast('تم اعتماد الحلقة ✅');
-        setTimeout(() => closeModal(), 500);
-      } else {
-        showToast('حدث خطأ أثناء الاعتماد', 'error');
-      }
-    }
-
-    function closeModal() {
-      document.getElementById('detailModal').classList.add('hidden');
-      document.getElementById('detailModal').classList.remove('flex');
-    }
-
-    // Preview Functions
-    function toggleView() {
-      if (!currentPreviewId) {
-        showToast('اختاري حلقة لعرضها أولاً', 'warning');
-        showView('archive');
-        return;
-      }
-      showDetail(currentPreviewId);
-    }
-
-    function togglePreview() {
-      if (!currentPreviewId) {
-        showToast('اختاري حلقة لمشاهدتها أولاً', 'warning');
-        showView('archive');
-        return;
-      }
-      openPreview(currentPreviewId);
-    }
-
-    function openPreview(id) {
-      const h = halaqat.find(x => x.__backendId === id);
-      if (!h) return;
-      
-      const config = window.elementSdk?.config || defaultConfig;
-      let teachersList = [];
-      try { teachersList = JSON.parse(h.teachers || '[]'); } catch {}
-      
-      const previewHTML = `
-        <div class="bg-white p-8 rounded-lg" style="max-width: 800px; margin: 0 auto;">
-          <div class="border-b-4 border-blue-900 pb-6 mb-6">
-            <p class="text-sm text-slate-500 mb-2">المملكة العربية السعودية - وزارة التعليم - ${config.school_name}</p>
-            <h1 class="text-3xl font-bold text-blue-900 mb-2">${config.platform_title}</h1>
-            <p class="text-emerald-600 text-lg">${config.platform_slogan}</p>
-          </div>
-          
-          <div class="grid grid-cols-3 gap-4 mb-6 bg-slate-50 p-4 rounded-lg">
-            <div>
-              <p class="text-xs text-slate-600 font-medium">العنوان</p>
-              <p class="text-sm font-bold text-slate-800">${h.title}</p>
-            </div>
-            <div>
-              <p class="text-xs text-slate-600 font-medium">اليوم</p>
-              <p class="text-sm font-bold text-slate-800">${h.day}</p>
-            </div>
-            <div>
-              <p class="text-xs text-slate-600 font-medium">التاريخ</p>
-              <p class="text-sm font-bold text-slate-800">${h.date}</p>
-            </div>
-          </div>
-          
-          <div class="mb-6">
-            <h3 class="text-lg font-bold text-blue-900 mb-3 pb-2 border-b-2 border-blue-200">🎯 الهدف</h3>
-            <p class="text-slate-700 leading-relaxed">${h.goal}</p>
-          </div>
-          
-          <div class="mb-6">
-            <h3 class="text-lg font-bold text-blue-900 mb-3 pb-2 border-b-2 border-blue-200">📌 المحاور</h3>
-            <div class="text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50 p-4 rounded">${h.axes}</div>
-          </div>
-          
-          <div class="mb-6">
-            <h3 class="text-lg font-bold text-blue-900 mb-3 pb-2 border-b-2 border-blue-200">📤 المخرجات</h3>
-            <div class="text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50 p-4 rounded">${h.outputs}</div>
-          </div>
-          
-          <div class="mb-6">
-            <h3 class="text-lg font-bold text-blue-900 mb-3 pb-2 border-b-2 border-blue-200">💡 التوصيات</h3>
-            <div class="text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50 p-4 rounded">${h.recommendations}</div>
-          </div>
-          
-          ${teachersList.length > 0 ? `
-            <div class="mb-6">
-              <h3 class="text-lg font-bold text-blue-900 mb-3 pb-2 border-b-2 border-blue-200">👩‍🏫 المعلمات الحاضرات</h3>
-              <div class="flex flex-wrap gap-2">
-                ${teachersList.map(t => `<span class="px-4 py-2 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">${t}</span>`).join('')}
-              </div>
-
-              <!-- ✅ التعديل المطلوب: إضافة المنفذة والمديرة تحت أسماء المعلمات -->
-              <div class="mt-4 text-sm text-slate-700">
-                <p><strong>المنفذة:</strong> ${config.teacher_name}</p>
-                <p><strong>مديرة المدرسة:</strong> ${config.principal_name}</p>
-              </div>
-            </div>
-          ` : `
-            <div class="mb-6">
-              <h3 class="text-lg font-bold text-blue-900 mb-3 pb-2 border-b-2 border-blue-200">👩‍🏫 المعلمات الحاضرات</h3>
-
-              <!-- ✅ التعديل المطلوب: حتى لو ما فيه أسماء -->
-              <div class="mt-2 text-sm text-slate-700">
-                <p><strong>المنفذة:</strong> ${config.teacher_name}</p>
-                <p><strong>مديرة المدرسة:</strong> ${config.principal_name}</p>
-              </div>
-            </div>
-          `}
-          
-          <div class="mt-8 pt-6 border-t-4 border-slate-300">
-            <div class="grid grid-cols-2 gap-8">
-              <div class="text-center">
-                <p class="font-bold text-slate-800 mb-6">إعداد</p>
-                <div style="border-bottom: 2px solid #000; width: 150px; margin: 30px auto 10px;"></div>
-                <p class="text-sm font-medium">المعلمة: ${config.teacher_name}</p>
-              </div>
-              <div class="text-center">
-                <p class="font-bold text-slate-800 mb-6">اعتماد مديرة المدرسة</p>
-                <div style="border-bottom: 2px solid #000; width: 150px; margin: 30px auto 10px;"></div>
-                <p class="text-sm font-medium">الأستاذة: ${config.principal_name}</p>
-                ${h.approved ? `<p class="text-xs text-emerald-600 mt-2">✅ معتمدة بتاريخ ${h.approvedAt ? new Date(h.approvedAt).toLocaleDateString('ar-SA') : '-'}</p>` : ''}
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-      
-      document.getElementById('previewContent').innerHTML = previewHTML;
-      document.getElementById('previewModal').classList.remove('hidden');
-      document.getElementById('previewModal').classList.add('flex');
-    }
-
-    function closePreviewModal() {
-      document.getElementById('previewModal').classList.add('hidden');
-      document.getElementById('previewModal').classList.remove('flex');
-    }
-
-    function printFromPreview() {
-      if (!currentPreviewId) return;
-      const printWindow = window.open('', '_blank');
-      const content = document.getElementById('previewContent').innerHTML;
-      
-      printWindow.document.write(`
-        <!DOCTYPE html>
-        <html dir="rtl" lang="ar">
-        <head>
-          <meta charset="UTF-8">
-          <title>حلقة تنشيطية</title>
-          <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
-          <style>
-            * { font-family: 'Tajawal', sans-serif; margin: 0; padding: 0; }
-            body { padding: 30px; max-width: 900px; margin: 0 auto; line-height: 1.6; }
-            @media print { body { padding: 0; } .no-print { display: none !important; } }
-          </style>
-        </head>
-        <body>
-          ${content}
-        </body>
-        </html>
-      `);
-      printWindow.document.close();
-      setTimeout(() => printWindow.print(), 500);
-    }
-
-    function openPrintWindow() {
-      if (!currentPreviewId) {
-        showToast('اختاري حلقة لطباعتها أولاً', 'warning');
-        showView('archive');
-        return;
-      }
-      const h = halaqat.find(x => x.__backendId === currentPreviewId);
-      if (h) printHalaqa(currentPreviewId);
-    }
-
-    function printHalaqa(id) {
-      const h = halaqat.find(x => x.__backendId === id);
-      if (!h) return;
-      
-      const config = window.elementSdk?.config || defaultConfig;
-      let teachersList = [];
-      try { teachersList = JSON.parse(h.teachers || '[]'); } catch {}
-      
-      const printWindow = window.open('', '_blank');
-      printWindow.document.write(`
-        <!DOCTYPE html>
-        <html dir="rtl" lang="ar">
-        <head>
-          <meta charset="UTF-8">
-          <title>حلقة تنشيطية - ${h.title}</title>
-          <style>
-            @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
-            * { font-family: 'Tajawal', sans-serif; margin: 0; padding: 0; box-sizing: border-box; }
-            body { padding: 40px; max-width: 800px; margin: 0 auto; }
-            .header { text-align: center; border-bottom: 3px double #1e3a5f; padding-bottom: 20px; margin-bottom: 30px; }
-            .header h1 { color: #1e3a5f; font-size: 24px; margin-bottom: 10px; }
-            .header p { color: #666; }
-            .section { margin-bottom: 20px; }
-            .section h3 { color: #1e3a5f; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; margin-bottom: 12px; }
-            .section p, .section div { line-height: 1.8; color: #374151; }
-            .meta { display: flex; justify-content: space-between; background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
-            .teachers { display: flex; flex-wrap: wrap; gap: 8px; }
-            .teacher { background: #e0f2fe; padding: 4px 12px; border-radius: 15px; font-size: 14px; }
-            .footer { margin-top: 40px; padding-top: 20px; border-top: 2px solid #e5e7eb; display: flex; justify-content: space-between; }
-            .signature { text-align: center; }
-            .signature-line { width: 150px; border-bottom: 1px solid #000; margin: 30px auto 5px; }
-            .approval-section { background: #fef3c7; padding: 15px; border-radius: 8px; margin-top: 20px; border: 2px solid #f59e0b; }
-            .approval-section h4 { color: #92400e; margin-bottom: 10px; }
-            @media print { body { padding: 20px; } }
-          </style>
-        </head>
-        <body>
-          <div class="header">
-            <p>المملكة العربية السعودية - وزارة التعليم - ${config.school_name}</p>
-            <h1>${config.platform_title}</h1>
-            <p>${config.platform_slogan}</p>
-          </div>
-          
-          <div class="meta">
-            <div><strong>العنوان:</strong> ${h.title}</div>
-            <div><strong>اليوم:</strong> ${h.day}</div>
-            <div><strong>التاريخ:</strong> ${h.date}</div>
-          </div>
-          
-          <div class="section">
-            <h3>🎯 الهدف</h3>
-            <p>${h.goal}</p>
-          </div>
-          
-          <div class="section">
-            <h3>📌 المحاور</h3>
-            <div style="white-space: pre-line;">${h.axes}</div>
-          </div>
-          
-          <div class="section">
-            <h3>📤 المخرجات</h3>
-            <div style="white-space: pre-line;">${h.outputs}</div>
-          </div>
-          
-          <div class="section">
-            <h3>💡 التوصيات</h3>
-            <div style="white-space: pre-line;">${h.recommendations}</div>
-          </div>
-          
-          ${teachersList.length > 0 ? `
-            <div class="section">
-              <h3>👩‍🏫 المعلمات الحاضرات</h3>
-              <div class="teachers">
-                ${teachersList.map(t => `<span class="teacher">${t}</span>`).join('')}
-              </div>
-
-              <!-- ✅ التعديل المطلوب: إضافة المنفذة والمديرة تحت أسماء المعلمات -->
-              <div style="margin-top:12px; font-size:14px; color:#374151;">
-                <p><strong>المنفذة:</strong> ${config.teacher_name}</p>
-                <p><strong>مديرة المدرسة:</strong> ${config.principal_name}</p>
-              </div>
-            </div>
-          ` : `
-            <div class="section">
-              <h3>👩‍🏫 المعلمات الحاضرات</h3>
-              <div style="margin-top:12px; font-size:14px; color:#374151;">
-                <p><strong>المنفذة:</strong> ${config.teacher_name}</p>
-                <p><strong>مديرة المدرسة:</strong> ${config.principal_name}</p>
-              </div>
-            </div>
-          `}
-          
-          <div class="approval-section">
-            <h4>✍️ اعتماد مديرة المدرسة</h4>
-            ${h.approved ? `
-              <p><strong>الحالة:</strong> ✅ معتمدة</p>
-              <p><strong>المعتمِدة:</strong> ${h.principalName}</p>
-              <p><strong>التاريخ:</strong> ${h.approvedAt ? new Date(h.approvedAt).toLocaleDateString('ar-SA') : '-'}</p>
-            ` : `
-              <p><strong>الحالة:</strong> قيد الاعتماد</p>
-            `}
-          </div>
-          
-          <div class="footer">
-            <div class="signature">
-              <p><strong>إعداد</strong></p>
-              <div class="signature-line"></div>
-              <p>المعلمة: ${config.teacher_name}</p>
-            </div>
-            <div class="signature">
-              <p><strong>اعتماد مديرة المدرسة</strong></p>
-              <div class="signature-line"></div>
-              <p>الأستاذة: ${config.principal_name}</p>
-            </div>
-          </div>
-          
-          <script>window.onload = function() { window.print(); }<\/script>
-        </body>
-        </html>
-      `);
-      printWindow.document.close();
-    }
-
-    // ✅ التعديل المطلوب: تصدير وورد (🌹)
-    function exportWord(id) {
-      const h = halaqat.find(x => x.__backendId === id);
-      if (!h) return;
-
-      const config = window.elementSdk?.config || defaultConfig;
-      let teachersList = [];
-      try { teachersList = JSON.parse(h.teachers || '[]'); } catch {}
-
-      const wordHtml = `
-        <!DOCTYPE html>
-        <html dir="rtl" lang="ar">
-        <head>
-          <meta charset="UTF-8" />
-          <title>حلقة تنشيطية - ${h.title}</title>
-          <style>
-            @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
-            * { font-family: 'Tajawal', sans-serif; box-sizing:border-box; }
-            body { padding: 24px; line-height: 1.8; }
-            h1 { color:#1e3a5f; margin:0 0 8px; font-size:22px; }
-            .muted { color:#666; margin:0 0 18px; }
-            .box { background:#f8fafc; padding:12px; border-radius:8px; margin: 14px 0; }
-            h3 { color:#1e3a5f; margin:18px 0 8px; font-size:16px; }
-            .pre { white-space:pre-line; }
-            .teacher { display:inline-block; background:#e0f2fe; padding:4px 10px; border-radius:14px; margin:3px; font-size:13px; }
-          </style>
-        </head>
-        <body>
-          <p class="muted">المملكة العربية السعودية - وزارة التعليم - ${config.school_name}</p>
-          <h1>${config.platform_title}</h1>
-          <p class="muted">${config.platform_slogan}</p>
-
-          <div class="box">
-            <strong>العنوان:</strong> ${h.title} &nbsp;&nbsp; | &nbsp;&nbsp;
-            <strong>اليوم:</strong> ${h.day} &nbsp;&nbsp; | &nbsp;&nbsp;
-            <strong>التاريخ:</strong> ${h.date}
-          </div>
-
-          <h3>🎯 الهدف</h3>
-          <div>${h.goal}</div>
-
-          <h3>📌 المحاور</h3>
-          <div class="pre">${h.axes}</div>
-
-          <h3>📤 المخرجات</h3>
-          <div class="pre">${h.outputs}</div>
-
-          <h3>💡 التوصيات</h3>
-          <div class="pre">${h.recommendations}</div>
-
-          <h3>👩‍🏫 المعلمات الحاضرات</h3>
-          <div>
-            ${teachersList.length ? teachersList.map(t => `<span class="teacher">${t}</span>`).join('') : ''}
-          </div>
-
-          <div style="margin-top:12px; font-size:14px; color:#374151;">
-            <p><strong>المنفذة:</strong> ${config.teacher_name}</p>
-            <p><strong>مديرة المدرسة:</strong> ${config.principal_name}</p>
-          </div>
-        </body>
-        </html>
-      `;
-
-      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `حلقة_تنشيطية_${(h.title || '').replace(/[\\/:*?"<>|]/g, '')}.doc`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    // Toast Notification
-    function showToast(message, type = 'success') {
-      const existing = document.querySelector('.toast-notification');
-      if (existing) existing.remove();
-      
-      const toast = document.createElement('div');
-      toast.className = `toast-notification fixed bottom-4 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-xl shadow-lg z-50 ${
-        type === 'error' ? 'bg-red-500' : type === 'warning' ? 'bg-amber-500' : 'bg-emerald-500'
-      } text-white font-medium`;
-      toast.textContent = message;
-      document.body.appendChild(toast);
-      
-      setTimeout(() => toast.remove(), 3000);
-    }
-
-    // Element SDK Integration
-    async function onConfigChange(config) {
-      document.getElementById('headerTitle').textContent = config.platform_title || defaultConfig.platform_title;
-      document.getElementById('headerSlogan').textContent = config.platform_slogan || defaultConfig.platform_slogan;
-      document.getElementById('headerSchool').textContent = config.school_name || defaultConfig.school_name;
-      document.getElementById('footerTeacher').textContent = `إعداد: المعلمة ${config.teacher_name || defaultConfig.teacher_name}`;
-      document.getElementById('footerPrincipal').textContent = `اعتماد: مديرة المدرسة الأستاذة ${config.principal_name || defaultConfig.principal_name}`;
-      updateHomeInfo();
-      
-      const font = config.font_family || defaultConfig.font_family;
-      document.body.style.fontFamily = `${font}, Tajawal, sans-serif`;
-    }
-
-    function mapToCapabilities(config) {
-      return {
-        recolorables: [
-          {
-            get: () => config.bg_color || defaultConfig.bg_color,
-            set: (v) => { config.bg_color = v; window.elementSdk.setConfig({ bg_color: v }); }
-          },
-          {
-            get: () => config.primary_color || defaultConfig.primary_color,
-            set: (v) => { config.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }
-          },
-          {
-            get: () => config.text_color || defaultConfig.text_color,
-            set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
-          },
-          {
-            get: () => config.secondary_color || defaultConfig.secondary_color,
-            set: (v) => { config.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); }
-          },
-          {
-            get: () => config.accent_color || defaultConfig.accent_color,
-            set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
-          }
-        ],
-        borderables: [],
-        fontEditable: {
-          get: () => config.font_family || defaultConfig.font_family,
-          set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
-        },
-        fontSizeable: undefined
-      };
-    }
-
-    function mapToEditPanelValues(config) {
-      return new Map([
-        ['platform_title', config.platform_title || defaultConfig.platform_title],
-        ['platform_slogan', config.platform_slogan || defaultConfig.platform_slogan],
-        ['school_name', config.school_name || defaultConfig.school_name],
-        ['teacher_name', config.teacher_name || defaultConfig.teacher_name],
-        ['principal_name', config.principal_name || defaultConfig.principal_name]
-      ]);
-    }
-
-    // Initialize
-    async function init() {
-      // Initialize Element SDK
-      if (window.elementSdk) {
-        window.elementSdk.init({
-          defaultConfig,
-          onConfigChange,
-          mapToCapabilities,
-          mapToEditPanelValues
-        });
-      }
-      
-      // Initialize Data SDK
-      if (window.dataSdk) {
-        const result = await window.dataSdk.init(dataHandler);
-        if (!result.isOk) {
-          console.error('Failed to initialize Data SDK');
-        }
-      }
-      
-      // Form submission
-      document.getElementById('halaqaForm').addEventListener('submit', saveHalaqa);
-      
-      // Close modal on backdrop click
-      document.getElementById('detailModal').addEventListener('click', (e) => {
-        if (e.target === document.getElementById('detailModal')) {
-          closeModal();
-        }
-      });
-      
-      document.getElementById('previewModal').addEventListener('click', (e) => {
-        if (e.target === document.getElementById('previewModal')) {
-          closePreviewModal();
-        }
-      });
-      
-      // Apply default config
-      onConfigChange(defaultConfig);
-    }
-
-    init();
-  </script>
- <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d32433e413f2cfd',t:'MTc3MTk3MDcwOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
