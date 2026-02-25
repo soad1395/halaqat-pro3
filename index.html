@@ -3,168 +3,208 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>منصة الحلقات التنشيطية</title>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<title>منصة التميز المهني للحلقات التنشيطية</title>
+
 <style>
-body{font-family:'Tajawal',sans-serif;background:#f1f5f9;margin:0}
-header{background:#1e3a5f;color:white;padding:20px;text-align:center}
-.container{max-width:900px;margin:auto;padding:20px}
-.card{background:white;padding:20px;border-radius:15px;margin-bottom:20px;box-shadow:0 5px 15px rgba(0,0,0,.05)}
-input,textarea{width:100%;padding:8px;margin-bottom:10px;border:1px solid #ddd;border-radius:8px}
-button{padding:7px 12px;border:none;border-radius:8px;cursor:pointer;font-size:13px}
-.blue{background:#1e3a5f;color:white}
-.green{background:#059669;color:white}
-.purple{background:#7c3aed;color:white}
-.red{background:#dc2626;color:white}
-.gray{background:#e5e7eb}
-table{width:100%;border-collapse:collapse;margin-top:15px}
-th,td{border:1px solid #ddd;padding:6px;text-align:right}
+body{
+margin:0;
+font-family:Tahoma;
+background:#f2f4f7;
+}
+
+.header{
+background:#1f3b63;
+color:white;
+padding:20px;
+}
+
+.header h1{
+margin:0;
+font-size:26px;
+}
+
+.container{
+padding:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:15px;
+margin-bottom:20px;
+box-shadow:0 5px 15px rgba(0,0,0,0.08);
+}
+
+.btn{
+padding:10px 15px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+color:white;
+}
+
+.btn-blue{background:#2563eb;}
+.btn-green{background:#16a34a;}
+.btn-red{background:#dc2626;}
+.btn-purple{background:#7c3aed;}
+.btn-gray{background:#6b7280;}
+
+.actions{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+}
+
+@media print{
+.no-print{display:none;}
+}
 </style>
 </head>
 
 <body>
 
-<header>
-<h2>منصة التميز المهني للحلقات التنشيطية</h2>
+<div class="header">
+<h1>منصة التميز المهني للحلقات التنشيطية</h1>
 <p>حلقة اليوم… أثر الغد</p>
-</header>
+</div>
 
 <div class="container">
 
 <div class="card">
-<h3>إضافة حلقة جديدة</h3>
-<input id="title" placeholder="عنوان الحلقة">
-<textarea id="goal" placeholder="الهدف"></textarea>
-<textarea id="axes" placeholder="المحاور"></textarea>
-
-<h4>المعلمات الحاضرات</h4>
-<input id="teacherInput" placeholder="اسم المعلمة">
-<button class="green" onclick="addTeacher()">إضافة</button>
-<ul id="teacherList"></ul>
-
-<button class="blue" onclick="save()">حفظ الحلقة</button>
+<h2>بيانات الحلقة</h2>
+<input id="title" placeholder="عنوان الحلقة" style="width:100%;padding:10px;margin-bottom:10px;">
+<textarea id="content" placeholder="المحتوى" style="width:100%;padding:10px;height:100px;"></textarea>
+<br><br>
+<button class="btn btn-blue" onclick="saveHalaqa()">حفظ الحلقة</button>
 </div>
 
 <div class="card">
-<h3>الأرشيف</h3>
+<h2>المعلمات الحاضرات</h2>
+<textarea id="teachers" placeholder="اكتبي الأسماء كل اسم في سطر" style="width:100%;padding:10px;height:100px;"></textarea>
+</div>
+
+<!-- إضافة المنفذة والمديرة (بدون تغيير تصميم) -->
+<div class="card">
+<h3>👩‍🏫 المنفذة</h3>
+<p id="executorName">سعاد الغامدي</p>
+
+<h3>👩‍💼 المديرة</h3>
+<p id="managerName">آمال باربود</p>
+</div>
+
+<div class="card">
+<h2>الأرشيف</h2>
 <div id="archive"></div>
 </div>
 
 </div>
 
 <script>
-let halaqat=[]
-let teachers=[]
+let halaqat = [];
 
-function addTeacher(){
-let name=document.getElementById("teacherInput").value
-if(name){
-teachers.push(name)
-document.getElementById("teacherInput").value=""
-renderTeachers()
-}
-}
+function saveHalaqa(){
+const title=document.getElementById("title").value;
+const content=document.getElementById("content").value;
+const teachers=document.getElementById("teachers").value;
 
-function renderTeachers(){
-let list=document.getElementById("teacherList")
-list.innerHTML=""
-teachers.forEach(t=>list.innerHTML+=`<li>${t}</li>`)
-}
+if(!title){alert("اكتبي عنوان الحلقة");return;}
 
-function save(){
-let h={
-title:title.value,
-goal:goal.value,
-axes:axes.value,
-teachers:[...teachers]
-}
-halaqat.push(h)
-teachers=[]
-renderTeachers()
-renderArchive()
-alert("تم الحفظ")
+const halaqa={
+id:Date.now(),
+title,
+content,
+teachers
+};
+
+halaqat.push(halaqa);
+renderArchive();
+alert("تم الحفظ");
 }
 
 function renderArchive(){
-let box=document.getElementById("archive")
-box.innerHTML=""
-halaqat.forEach((h,i)=>{
-box.innerHTML+=`
-<div style="border:1px solid #ddd;padding:10px;margin-bottom:10px;border-radius:8px">
-<b>${h.title}</b>
-<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
-<button class="blue" onclick="printDoc(${i})">طباعة</button>
-<button class="purple" onclick="wordDoc(${i})">Word</button>
-<button class="red" onclick="deleteDoc(${i})">حذف</button>
+const archive=document.getElementById("archive");
+archive.innerHTML="";
+
+halaqat.forEach(h=>{
+archive.innerHTML+=`
+<div class="card">
+<h3>${h.title}</h3>
+<div class="actions no-print">
+<button class="btn btn-gray" onclick="viewHalaqa(${h.id})">عرض</button>
+<button class="btn btn-purple" onclick="exportWord(${h.id})">Word</button>
+<button class="btn btn-green" onclick="printHalaqa(${h.id})">طباعة</button>
+<button class="btn btn-red" onclick="deleteHalaqa(${h.id})">حذف</button>
 </div>
-</div>`
-})
+</div>
+`;
+});
 }
 
-function deleteDoc(i){
-halaqat.splice(i,1)
-renderArchive()
+function viewHalaqa(id){
+const h=halaqat.find(x=>x.id===id);
+alert(h.content);
 }
 
-function buildSign(h){
-let rows=""
-h.teachers.forEach((t,idx)=>{
-rows+=`<tr>
-<td>${idx+1}</td>
-<td>${t}</td>
-<td>معلمة</td>
-<td>______________</td>
-</tr>`
-})
-rows+=`<tr>
-<td>${h.teachers.length+1}</td>
-<td>سعاد الغامدي</td>
-<td>المنفذة</td>
-<td>______________</td>
-</tr>`
-rows+=`<tr>
-<td>${h.teachers.length+2}</td>
-<td>آمال باربود</td>
-<td>مديرة المدرسة</td>
-<td>______________</td>
-</tr>`
-return rows
+function deleteHalaqa(id){
+halaqat=halaqat.filter(x=>x.id!==id);
+renderArchive();
 }
 
-function printDoc(i){
-let h=halaqat[i]
-let w=window.open("")
-w.document.write(`
+function printHalaqa(id){
+const h=halaqat.find(x=>x.id===id);
+
+const win=window.open("","","width=800,height=600");
+win.document.write(`
+<html>
+<body dir="rtl">
 <h2>${h.title}</h2>
-<p><b>الهدف:</b> ${h.goal}</p>
-<p><b>المحاور:</b> ${h.axes}</p>
-<h3>قائمة التوقيع</h3>
-<table>
-<tr><th>#</th><th>الاسم</th><th>الصفة</th><th>التوقيع</th></tr>
-${buildSign(h)}
-</table>
-`)
-w.print()
+<p>${h.content}</p>
+
+<h3>المعلمات الحاضرات:</h3>
+<pre>${h.teachers}</pre>
+
+<hr>
+
+<h3>المنفذة: سعاد الغامدي</h3>
+التوقيع: _______________________
+
+<br><br>
+
+<h3>المديرة: آمال باربود</h3>
+التوقيع: _______________________
+
+</body>
+</html>
+`);
+win.print();
 }
 
-function wordDoc(i){
-let h=halaqat[i]
-let content=`
-<h2>${h.title}</h2>
-<p><b>الهدف:</b> ${h.goal}</p>
-<p><b>المحاور:</b> ${h.axes}</p>
-<table border="1">
-<tr><th>#</th><th>الاسم</th><th>الصفة</th><th>التوقيع</th></tr>
-${buildSign(h)}
-</table>
-`
-let blob=new Blob(['\ufeff',content],{type:'application/msword'})
-let url=URL.createObjectURL(blob)
-let a=document.createElement("a")
-a.href=url
-a.download="حلقة.doc"
-a.click()
+function exportWord(id){
+const h=halaqat.find(x=>x.id===id);
+
+const content=`
+${h.title}
+
+${h.content}
+
+المعلمات:
+${h.teachers}
+
+المنفذة: سعاد الغامدي
+التوقيع: _______________________
+
+المديرة: آمال باربود
+التوقيع: _______________________
+`;
+
+const blob=new Blob(['\ufeff',content],{type:'application/msword'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="halaqa.doc";
+a.click();
 }
+
 </script>
 
 </body>
